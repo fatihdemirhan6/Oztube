@@ -11,7 +11,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: ZIP ac
-        run: unzip -o Multimedya.zip
+        run: |
+          if [ -f "Multimedya.zip" ]; then
+            unzip -o Multimedya.zip -d proj
+          elif [ -f "Multimedya-GitHub.zip" ]; then
+            unzip -o Multimedya-GitHub.zip -d proj
+          else
+            ZIP=$(ls *.zip 2>/dev/null | head -n 1)
+            if [ -n "$ZIP" ]; then
+              unzip -o "$ZIP" -d proj
+            else
+              mkdir -p proj
+              cp -r . proj/ 2>/dev/null || true
+            fi
+          fi
+          DIR=$(dirname "$(find proj -name settings.gradle.kts | head -n 1)")
+          echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
+          echo "Proje klasoru: $DIR"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,9 +36,10 @@ jobs:
         with:
           gradle-version: 8.9
       - name: Debug APK derle
-        working-directory: Multimedya
-        run: gradle assembleDebug --no-daemon
+        run: |
+          cd "$PROJECT_DIR"
+          gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: Multimedya-debug-apk
-          path: Multimedya/app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
