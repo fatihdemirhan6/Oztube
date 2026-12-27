@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: ZIP ac
+        run: unzip -o Multimedya.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -18,8 +20,9 @@ jobs:
         with:
           gradle-version: 8.9
       - name: Debug APK derle
+        working-directory: Multimedya
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: Multimedya-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: Multimedya/app/build/outputs/apk/debug/app-debug.apk
